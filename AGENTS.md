@@ -56,15 +56,10 @@ Run with Blender 5.3.1's bundled Python (`--background --factory-startup --disab
 
 - Layout & clearance check (read-only): `blender ... -P src/district_plan.py -- --check` — checks building clearances, street network, and both map stages without modifying files.
 - Quick proof render into `.cache/`: `blender ... -P src/build.py -- --load Kasumi-Canal.blend --shot <n> --width 1600 --samples 32` — inspect rendered pixels before calling visual work done.
-- Final scene / aerial / panorama rebuilds: `src/build.py`, `src/district_plan.py`, `src/aerial.py`, `src/first_survey.py`, `src/scale_model.py`, `src/tour.py` (see [README.md](README.md#render-or-rebuild-from-source)).
+- Full rebuild and render commands live in [README.md](README.md#render-or-rebuild-from-source).
 
 ## Invariants & boundaries
 
 - Existing `.blend` projects (`Kasumi.blend`, `Kasumi-8K.blend`, `Kasumi-Canal.blend`) are protected from silent overwrite: rebuild to a fresh filename with `--save <new>.blend` and verify before replacing.
 - Keep offline viewers (`Gallery.html`, `Tour.html`, `Map.html`) working directly against `renders/` with no server required.
-- Proof renders and temporary outputs go under ignored `.cache/`; check tracked binary size limits (`[R23]`) before committing new renders or `.blend` artifacts.
-
-## Conventions
-
-- Read `docs/learning/lessons.md` at session start.
-- Check `git status` and commit only your own changes; Blender scenes and renders may be in progress alongside script edits.
+- Proof renders and temporary outputs go under ignored `.cache/`.
