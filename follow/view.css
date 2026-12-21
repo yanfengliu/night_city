@@ -741,6 +741,8 @@ hr {
 }
 #options a {
   color: var(--gold);
+  display: flex;
+  padding: 6px 11px;
 }
 #plan {
   inset: 17px 17px 17px auto;

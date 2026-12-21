@@ -4,6 +4,8 @@ Open [Follow.html](../Follow.html) in a desktop browser with WebGL 2. It runs fr
 
 [![Mei walks through the shopping arcade between Nami House and Tide Books](../renders/follow/passage.jpg)](../Follow.html)
 
+Open [Milestones in the city gallery](../Gallery.html#milestones) or click the Kasumi mark in the viewer. Each entry includes the corresponding resident and time. Open a scene to explore it in 3D.
+
 Choose the name in the upper left to begin another day. **Guided** keeps the walk continuous, shortens long stays and slows down at changes of activity. Choose **Real time** to watch the district clock second by second. The lower timeline measures progress through the guided walk. **Day plan** shows the actual times and route.
 
 | Resident | Leave home and go to work | Return |
@@ -23,7 +25,7 @@ For a shared moment, pick Nao, open **Day plan** and enter **23:41:00**. Click T
 | Click a person | Inspect their work and current action. Switch to another lead at the same time or open your current day plan. |
 | P, F, H | Day plan, full screen, hide or restore controls |
 
-For a bookmark, append `?person=Ren&at=23:35:25&camera=trail&paused=1` to the local page URL. The clock accepts either a time or seconds since midnight. Times after midnight belong to the end of the same shift.
+For a bookmark, append `?person=Ren&at=23:35:25&camera=trail&paused=1` to the local page URL. The clock accepts either a time or seconds since midnight. Times after midnight belong to the end of the same shift. A time in the gap between shifts jumps to the nearest end of the timeline.
 
 ## How the day works
 

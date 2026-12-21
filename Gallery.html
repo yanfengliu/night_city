@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasumi · Shio Canal</title>
+<style>
+  :root{color-scheme:dark;--gold:#ffb960;--muted:#a2adb7;--edge:#30343b}
+  *{box-sizing:border-box}
+  body{margin:0;background:#06070a;color:#f5f6f8;font:14px/1.3 "Segoe UI",system-ui,sans-serif;
+       user-select:none;min-width:270px;height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  button,a{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+           background:transparent;color:#e1e7eb;font:inherit;border:0;border-radius:4px;height:38px;
+           min-width:38px;padding:0 8px;text-decoration:none;touch-action:manipulation}
+  button:hover,a:hover{background:#242934;color:white}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  svg{height:19px;width:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;
+      stroke-linejoin:round;flex:none}
+  #stage{position:relative;overflow:hidden;min-height:0;touch-action:none;cursor:zoom-in}
+  #stage img{position:absolute;top:50%;left:50%;max-width:none;pointer-events:none}
+  #stage #draft{inset:0;width:100%;height:100%;object-fit:contain}
+  #stage[aria-busy=true]{cursor:progress}
+  #stage.zoom{cursor:grab}
+  #stage.zoom:active{cursor:grabbing}
+  #compare, #split span{position:absolute;padding:0 10px;border-radius:5px;font-weight:550;
+             font-size:13px;line-height:30px;background:#0c1017e8;box-shadow:0 2px 8px #0003;zoom:var(--ui,1)}
+  #pairTools{position:absolute;z-index:1}
+  #compare{top:12px;left:12px;height:34px;border:1px solid #eee4;gap:8px;white-space:nowrap}
+  #pairTools.above #compare{top:auto;bottom:10px}
+  #compare svg{width:17px;color:var(--gold)}
+  #compare:hover{background:#252731}
+  #compare[aria-pressed=true]{border-color:var(--gold)}
+  #compare[hidden],body:is(.immersive,:fullscreen) #compare[aria-pressed=false]{display:none}
+  #split{position:absolute;pointer-events:none;--knob:clamp(36px,3vw,80px)}
+  #split span{bottom:12px;white-space:nowrap;color:#fff;font-size:12px}
+  #oldLabel{left:12px} #newLabel{right:12px}
+  #rule{position:absolute;pointer-events:auto;transform:translateX(-50%);touch-action:none;
+        height:100%;width:max(44px,var(--knob));display:flex;align-items:center;justify-content:center;
+        outline:0;cursor:ew-resize}
+  #rule::before{content:"";position:absolute;width:2px;height:100%;background:#ffe8c4;box-shadow:0 0 5px #0009}
+  #rule svg{position:relative;width:var(--knob);height:var(--knob);background:#17191cec;border:2px solid #ffe8c4;
+        border-radius:50%;color:#fff9ee;padding:calc(var(--knob)*.16);stroke-width:2;box-shadow:0 0 9px #0006}
+  #rule:focus-visible svg{outline:3px solid var(--gold);outline-offset:3px}
+  @media(max-width:440px),(max-height:510px){
+    #compare{left:7px;top:7px;font-size:12px;height:30px}
+    #split span{bottom:7px;line-height:23px;font-size:11px;padding:0 7px}
+    #oldLabel{left:7px} #newLabel{right:7px}
+  }
+  #notice{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);border-radius:4px;
+          color:#ddd;font-size:13px;background:#090d12dc;padding:7px 14px;pointer-events:none}
+  footer{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+         background:#101217;border-top:1px solid #242932;padding:18px 2vw;gap:16px}
+  .actions,nav,.brand,.strip,.sets{display:flex;align-items:center}
+  .top{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;background:#0c0e13;
+       border-bottom:1px solid #262a31;padding:0 max(16px,2vw);gap:8px}
+  .brand{gap:12px}
+  .brand svg{height:27px;width:24px;stroke:none;fill:var(--gold)}
+  strong{font-size:15px;font-weight:730;letter-spacing:3px}
+  .district{color:var(--muted);letter-spacing:1.8px;font:500 10px/1.6 "Segoe UI",sans-serif}
+  .sets{gap:25px}
+  .sets button{height:52px;position:relative;padding:0 4px;font-weight:550;color:#a8b4bf}
+  .sets button[aria-pressed=true]{color:var(--gold)}
+  .sets button[aria-pressed=true]::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold)}
+  .sets button:hover{color:white;background:none}
+  .sets button:focus-visible{outline-offset:-4px}
+  .views{justify-self:end;display:flex;gap:8px}
+  .views :is(button,a){gap:8px;font-weight:550;font-size:13px;border:1px solid #333840;height:32px;padding:0 11px}
+  .views svg{stroke:var(--gold);width:21px;height:21px}
+  .views button[aria-pressed=true]{border-color:var(--gold);background:#322215}
+  .views button:disabled{cursor:wait;opacity:.6}
+  #loupe{display:flex;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);align-items:center;
+         cursor:default;border-radius:7px;background:#0c0f15f7;border:1px solid #53565e;
+         box-shadow:0 2px 14px #04050855;padding:2px 4px}
+  #loupe[hidden]{display:none}
+  #loupe button{padding:0;min-width:34px;height:34px}
+  #spotInfo{display:flex;align-items:center;justify-content:center;width:218px;gap:12px;white-space:nowrap}
+  #spotNo{color:var(--gold);font:12px Consolas,monospace}
+  #closeSpot{margin-left:4px}
+  #closeSpot svg{width:15px;height:15px}
+  h1{font-size:16px;line-height:1.3;font-weight:550;margin:0 0 4px;white-space:nowrap}
+  small,output{font:12px/1.5 Consolas,monospace;letter-spacing:.2px;color:var(--muted);white-space:nowrap}
+  nav{justify-content:center;gap:10px}
+  .strip{gap:6px;--count:12}
+  .strip button{width:clamp(38px,calc(40vw / var(--count)),92px);height:auto;min-width:0;padding:0;position:relative;
+                border:1px solid transparent;border-radius:3px;opacity:.55;background:#06070a}
+  [hidden],.strip button[hidden]{display:none}
+  .strip img{width:100%;border-radius:2px;display:block;aspect-ratio:2;object-fit:cover}
+  .strip button:hover{opacity:.91}
+  .strip button[aria-pressed=true]{border-color:var(--gold);opacity:1}
+  .strip button[aria-pressed=true]::after{content:"";position:absolute;bottom:-7px;left:30%;right:30%;
+                                         height:2px;background:var(--gold)}
+  .actions{justify-content:flex-end;gap:3px}
+  #ratio{width:58px;color:#e7edf4;font:13px Consolas,monospace}
+  .divider{height:24px;border-left:1px solid var(--edge);margin:0 10px}
+  /* Scale only the controls. The image stage still works in display pixels. */
+  @media(min-width:2300px) and (min-height:1250px){:root{--ui:1.16}}
+  @media(min-width:3000px) and (min-height:1660px){:root{--ui:1.4}}
+  @media(min-width:3600px) and (min-height:1960px){:root{--ui:1.65}}
+  @media(min-width:4600px) and (min-height:2580px){:root{--ui:2.15}}
+  .top,footer,#notice,#loupe,#restore{zoom:var(--ui,1)}
+  @media(max-width:1290px){
+    footer{padding:14px 16px;grid-template-columns:1fr auto auto;gap:10px}
+    .actions{gap:0}
+    .divider{margin:0 4px}
+    nav{gap:2px}
+  }
+  @media(max-width:1160px){
+    .strip{gap:3px}
+    .strip button{width:calc(38vw / var(--count))}
+    .actions :is(a,button){min-width:32px;padding:5px}
+    .divider{margin:0 3px}
+    #ratio{width:45px}
+  }
+  @media(max-width:1010px){
+    .district{display:none}
+    .views{gap:6px}
+    .views :is(button,a){padding:0 7px;gap:5px}
+    .views span{display:none}
+  }
+  @media(max-width:865px){
+    footer{grid-template-columns:1fr auto;gap:14px;padding:9px 14px 13px}
+    nav{grid-area:2/1/3/3;justify-content:space-between}
+    .strip{flex:1;justify-content:center;gap:5px}
+    .strip button{width:min(calc(71vw / var(--count)),75px)}
+    .actions :is(a,button){min-width:30px;padding:3px}
+    h1{font-size:14px;margin:0}
+    small{font-size:10.5px}
+    footer .divider{display:none}
+  }
+  @media(max-width:730px){
+    .views{gap:5px}
+    .views :is(button,a){padding:0 6px;gap:4px;font-size:12px}
+    .views svg{height:18px;width:18px}
+    .views span{display:none}
+  }
+  @media(max-width:625px){
+    .top{padding:0 12px;gap:4px}
+    .brand{gap:6px}
+    strong{font-size:11px;letter-spacing:1.7px}
+    .brand svg{height:22px;width:19px}
+    .sets{gap:9px;font-size:12px}
+    .sets button{padding:0 3px}
+    .views :is(button,a){min-width:32px}
+    #loupe{bottom:12px}
+    #spotInfo{width:187px;font-size:13px;gap:9px}
+  }
+  @media(max-width:493px){.brand strong{display:none}.tour svg{display:none}}
+  @media(max-width:395px){.brand{display:none}.top{grid-template-columns:1fr auto;padding:0 6px}.sets{gap:5px;font-size:11px}}
+  @media(max-width:344px){.sets{gap:2px}.sets button{padding:0 1px}.views{gap:3px}.views :is(button,a){padding:0 4px;min-width:29px}}
+  @media(max-width:316px){#spotInfo{width:152px}#spotNo,.tour svg{display:none}}
+  @media(max-width:490px){
+    footer{padding:10px;gap:8px 3px}
+    #minus,#plus{display:none}
+    nav>button{min-width:25px;padding:3px}
+    .strip{gap:3px}
+    .strip button{width:calc((100% + 3px) / var(--count) - 3px)}
+    #full{min-width:26px}
+    small{font-size:10px}
+    #ratio{font-size:12px;width:36px}
+  }
+  @media(max-height:510px) and (orientation:landscape){
+    .sets button{height:36px}
+    .top{font-size:12px}
+    .views :is(button,a){height:29px}
+    #loupe{bottom:8px}
+    footer{display:flex;padding:4px 10px;justify-content:space-between;gap:3px}
+    .strip,small{display:none}
+    nav{gap:4px}
+    h1{font-size:14px;margin:0}
+  }
+  #restore{display:none;position:fixed;top:13px;right:13px;background:#101217c9;z-index:2}
+  body:is(:fullscreen,.immersive){grid-template-rows:1fr}
+  body:is(:fullscreen,.immersive) :is(footer,.top){display:none}
+  body.immersive #restore{display:inline-flex}
+  @media(max-aspect-ratio:4/5) and (min-height:600px){
+    body:not(.immersive):not(:fullscreen) #stage{
+      background:linear-gradient(154deg,#0e1924, #06070a 38%, #090d15)}
+    footer{padding:16px;gap:16px 4px}
+    h1{font-size:17px}
+    nav{grid-area:2/1/3/3}
+    nav>button{height:80px}
+    .strip{display:grid;grid-template-columns:repeat(var(--row,5),minmax(0,1fr));gap:9px}
+    .strip button{width:100%;opacity:.74}
+    .strip button[aria-pressed=true]::after{bottom:-5px}
+    .strip button[aria-pressed=true]{outline:1px solid var(--gold)}
+    .actions{gap:2px}
+  }
+  @media(max-width:350px){footer{padding:10px;gap:8px 3px}h1{font-size:14px}.actions{gap:0}}
+  .viewInfo{display:flex;align-items:center;gap:clamp(5px,1vw,16px)}
+  #openGrid{border:1px solid #354049;color:#e6edf4;width:32px;height:32px;min-width:32px;padding:0}
+  #openGrid svg{height:17px}
+  @media(max-width:375px),(max-height:410px){
+    #openGrid{min-width:26px;width:26px;height:28px}
+    .viewInfo small{font-size:9px}
+  }
+  #contact{width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;margin:0;inset:0;overflow:auto;
+           font-size:clamp(14px,1.05vw,48px);background:#090d12;color:#edf1f4;border:none;overscroll-behavior:contain}
+  #contact::backdrop{background:#090d12}
+  #contact[open]{display:flex;flex-direction:column}
+  .contactBody{width:min(94%,178dvh);flex:none;margin:auto;padding:1.7em 0 1.7em}
+  .contactHead,.contactLinks,.printName,.contactTitle{display:flex;align-items:center}
+  .contactHead{justify-content:space-between;gap:1em;margin-bottom:1.4em}
+  .contactTitle{align-items:start;gap:.3em;flex-direction:column}
+  .contactTitle span{color:var(--gold);letter-spacing:.21em;text-transform:uppercase;
+                      font-weight:650;font-size:.72em}
+  #contact h2{font-size:1.65em;font-weight:540;letter-spacing:-.02em;line-height:1.15;margin:0;outline:none}
+  .contactLinks{gap:1.3em;font-weight:520}
+  .contactLinks a,.contactLinks button{font-size:.94em;height:2.7em;min-width:0;padding:0 .45em}
+  .contactLinks svg{width:1.1em;height:1.1em}
+  #closeGrid{border:1px solid #434c56;width:2.7em;border-radius:50%;color:var(--gold)}
+  #prints{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25em 1em}
+  #prints article{position:relative;min-width:0}
+  #prints .print{display:block;padding:0;width:100%;height:auto;text-align:left;border-radius:2px}
+  #prints .print:hover{background:none;color:var(--gold)}
+  #prints img{width:100%;display:block;aspect-ratio:2;object-fit:cover;border-radius:2px}
+  .print:hover img,.print:focus-visible img{outline:1px solid var(--gold)}
+  .printName{margin-top:.58em;gap:.77em;line-height:1.4;font-size:1em;font-weight:550}
+  .printName b{color:var(--gold);font:500 .87em/1 Consolas,monospace}
+  #prints .then{position:absolute;bottom:-.32em;right:0;color:#b3c8d4;padding:0 .2em 0 .5em;font-size:.82em;
+                height:2.35em}
+  #prints .then:hover{color:#fff}
+  .then svg{height:1.2em;width:1.2em}
+  @media(max-aspect-ratio:3/2){.contactBody{padding-top:3.5vw}}
+  @media(max-width:1070px),(max-aspect-ratio:11/10){
+    .contactBody{width:93%}
+    #prints{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media(max-width:770px){
+    .contactHead{position:relative;align-items:start;flex-direction:column;gap:.7em;margin-bottom:.9em}
+    .contactLinks{gap:1em}
+    .contactLinks a{padding:0}
+    #closeGrid{position:absolute;top:0;right:0}
+    #prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1em .8em}
+    #contact h2{font-size:1.45em}
+  }
+  @media(max-width:535px){
+    .contactBody{padding-top:1.4em}
+    #contact h2{font-size:1.3em}
+    #prints{grid-template-columns:1fr;gap:1.35em}
+  }
+  @media(max-width:365px){
+    #contact h2{font-size:1.16em}
+    .contactLinks{gap:.8em}
+    .contactLinks a{font-size:.9em}
+  }
+  /* Build gallery. Keep these styles local to the fourth view. */
+  #milestonePanel {
+    --ink:#091618;
+    --paper:#fff9eb;
+    --mint:#92edd7;
+    --gold:#ffcd8b;
+    --muted:#a1b6b4;
+    --rule:#c4e9da2b;
+    --side:clamp(20px,3.4vw,78px);
+    --gap:clamp(20px,2.6vw,64px);
+    --pad:clamp(16px,3vh,46px);
+    --rail:clamp(306px,22vw,429px);
+    font:16px/1.45 'Segoe UI',Arial,sans-serif;
+    color:var(--paper);
+    min-height:0;overflow:auto;
+    background:radial-gradient(ellipse at 34% 0%,#153335 0%,transparent 58%),var(--ink);
+    --header:calc(54px * var(--ui,1));
+    h1,h2,p,figure,ol {margin:0}
+    [hidden]{display:none!important}
+    svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    a,button{height:auto;min-width:0;appearance:none;background:none;border:0;padding:0;color:inherit;text-decoration:none;cursor:pointer;font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+    a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    button:disabled{opacity:.32;cursor:default}
+    main{padding-inline:var(--side);margin-inline:auto;max-width:2400px}
+    .row,.controls,.tag{display:flex;align-items:center}
+    main{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:var(--gap);padding-block:var(--pad)}
+    .stage{min-width:0;align-self:start}
+    #m-expand{width:100%;display:block;cursor:zoom-in}
+    #m-preview{display:block;width:100%;max-height:max(42vh,calc(100vh - var(--header) - 2 * var(--pad) - 183px));aspect-ratio:16/9;object-fit:contain;background:#061011;border-radius:7px;box-shadow:0 18px 42px #0002}
+    .row{justify-content:space-between;gap:18px}
+    .details {margin-top:23px;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:30px}
+    .tag{font-size:12px;letter-spacing:.125em;text-transform:uppercase;font-weight:650;gap:12px;color:var(--mint);flex-wrap:wrap}
+    .tag time{font-variant-numeric:tabular-nums;color:var(--gold);border-right:1px solid var(--rule);padding-right:13px}
+    #m-title{font:normal clamp(29px,2.3vw,48px)/1.13 Georgia,serif;letter-spacing:-.03em;margin:8px 0 10px}
+    #m-note{max-width:78ch;color:#c6d5d2;line-height:1.52;font-size:clamp(15px,1vw,18px)}
+    #m-jump{align-self:center;background:var(--mint);color:var(--ink);padding:13px 20px;border-radius:999px;white-space:nowrap}
+    #m-jump:hover{background:var(--paper)}
+    #m-jump svg{width:17px}
+    aside{display:flex;flex-direction:column;min-height:0;max-height:calc(100vh - var(--header) - 2 * var(--pad))}
+    aside .row{padding:0 5px 17px;border-bottom:1px solid var(--rule)}
+    aside h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#dbe7df;font-weight:650}
+    .controls{gap:7px}
+    .controls button{width:34px;height:34px;border:1px solid var(--rule);border-radius:50%}
+    #m-counter{margin-right:7px;font:600 13px 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+    ol{list-style:none;padding:7px 5px;overflow:auto;scrollbar-width:thin;scrollbar-color:#36605b transparent;overscroll-behavior:contain}
+    li+li{border-top:1px solid #cceddc14}
+    .item{padding:clamp(5px,calc(1.8vh - 9px),14px) 6px;gap:15px;text-align:left;width:100%;justify-content:start}
+    .item img{width:min(33%,11vh);aspect-ratio:16/9;object-fit:cover;border-radius:4px;opacity:.78}
+    .item small{display:block;color:var(--muted);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;margin-bottom:4px;letter-spacing:.03em}
+    .item span{font-size:clamp(14px,.99vw,17px);line-height:1.32;font-weight:600}
+    .item:hover,.item[aria-current]{color:var(--mint)}
+    .item:hover img,.item[aria-current] img{opacity:1}
+    .item[aria-current] img{outline:2px solid var(--mint);outline-offset:3px}
+    #m-hint{margin:0 5px;padding:15px 0 0;border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
+    #m-hint a{color:var(--mint)}
+    dialog{position:fixed;inset:0;border:0;margin:0;padding:0;background:#040909;color:var(--paper);width:100%;height:100%;max-width:none;max-height:none}
+    dialog img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-out}
+    #m-close{position:absolute;top:16px;right:16px;width:44px;height:44px;background:#091618e0;border:1px solid var(--rule);border-radius:50%}
+    #m-close:hover{color:var(--gold)}
+    #m-error{padding:1rem var(--side);color:var(--gold)}
+    @media(max-width:1120px){
+      .details{display:block}
+      #m-jump{margin-top:17px}
+    }
+    @media(max-width:920px){
+      main{grid-template-columns:1fr}
+      aside{max-height:none}
+      #m-preview{max-height:none}
+      ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));column-gap:20px;overflow:visible}
+      .item img{width:32%}
+    }
+    @media(max-width:540px){
+      .tag{gap:7px;font-size:10px}
+      ol{display:block}
+    }
+  }
+  body.progress{grid-template-rows:auto minmax(0,1fr)}
+  body.progress :is(#stage,footer,#restore,#inspect), body:not(.progress) #m-latest,
+  body.noArt :is(#map,#tour,#city,#detailset,#canal){display:none}
+  #milestonesButton{color:#92edd7}
+  #milestonesButton[aria-pressed=true]{color:var(--gold)}
+  #m-latest{color:#92edd7}
+  #m-latest::before{content:"";height:6px;width:6px;background:currentColor;border-radius:50%}
+  @media(max-width:1050px){
+    .top{grid-template-columns:auto 1fr auto}
+    .sets{justify-self:center;gap:12px}
+    .views span,.brand .district{display:none}
+  }
+  @media(max-width:665px){
+    .top{grid-template-columns:1fr auto}
+    .brand{display:none}
+    .sets{justify-self:start;gap:7px}
+    .sets button{font-size:12px}
+  }
+  @media(max-width:450px){
+    .top{grid-template-columns:1fr;gap:0}
+    .sets,.views{justify-self:center}
+    .sets button{height:36px}
+    .views{padding-bottom:5px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 36 40" aria-hidden="true"><path d="M0 14 8 9v26l-8 5zm12-9L20 0v29l-8 5zm12 6 8-5v22l-8 5z"/></svg>
+    <strong>KASUMI</strong><span class="district">DISTRICT 09</span>
+  </div>
+  <div class="sets" role="group" aria-label="View sets">
+    <button id="city" aria-pressed="false" title="Downtown (D)">Downtown</button>
+    <button id="detailset" aria-pressed="false" title="Close-ups (C)">Close-ups</button>
+    <button id="canal" aria-pressed="true" title="Shio Canal (S)">Shio Canal</button>
+    <button id="milestonesButton" aria-pressed="false" aria-controls="milestonePanel" title="Build milestones (M)">Milestones</button>
+  </div>
+  <div class="views">
+    <button id="m-latest" title="Show the latest milestone and check for updates">Latest</button>
+    <a id="map" href="Map.html" aria-label="District map" title="District map">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2.5 5 6-2.5 7 2.5 6-2.5V19l-6 2.5-7-2.5-6 2.5zM8.5 2.5V19M15.5 5v16.5"/></svg><span>Map</span>
+    </a>
+    <a id="tour" class="tour" href="Tour.html#nagisa" aria-label="360° tour" title="Look around this area in 360°">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v10c6 3.5 12 3.5 18 0V7C15 3.5 9 3.5 3 7Z"/><path d="M3 7c4.6 3.5 13.4 3.5 18 0M8 14h8m-2-2 2 2-2 2"/></svg>360°<span>tour</span>
+    </a>
+    <button id="inspect" aria-pressed="false" aria-label="Inspect details" title="Inspect details at 100% (I)" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/><circle cx="12" cy="12" r="4"/></svg><span>Inspect</span>
+    </button>
+  </div>
+</header>
+<main id="stage" aria-label="Click to zoom, drag to explore, or use the arrow keys to change views">
+  <img id="draft" alt="" draggable="false" hidden>
+  <img id="photo" alt="Shio Canal" draggable="false" hidden>
+  <img id="earlier" alt="" draggable="false" hidden>
+  <div id="pairTools">
+    <button id="compare" aria-pressed="false" title="Compare this camera with the first survey (B)" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M9 5H3v14h6m6-14h6v14h-6M6 9v6"/></svg>
+      <span id="compareName">Before / after</span>
+    </button>
+  </div>
+  <div id="split" hidden>
+    <div id="rule" role="slider" aria-label="Share of the first survey on the left" tabindex="0"
+         aria-valuemin="0" aria-valuemax="100" aria-valuenow="37" aria-orientation="horizontal">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 6-6 6 6 6m7-12 6 6-6 6"/></svg>
+    </div>
+    <span id="oldLabel">First survey</span><span id="newLabel">Current build</span>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <div id="loupe" role="group" aria-label="Details at actual size" hidden>
+    <button id="prevSpot" title="Previous detail (Shift + I)" aria-label="Previous detail"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div id="spotInfo" aria-live="polite" aria-atomic="true"><span id="spotNo"></span><span id="spotName"></span></div>
+    <button id="nextSpot" title="Next detail (I)" aria-label="Next detail"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    <button id="closeSpot" title="Fit frame (0)" aria-label="Leave detail view"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+  </div>
+</main>
+<footer>
+  <div class="viewInfo">
+    <button id="openGrid" aria-label="View all images in this set" aria-haspopup="dialog" title="All views in this set (G)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z"/></svg>
+    </button>
+    <div class="detail" aria-live="polite"><h1 id="title">Shio canal</h1><small id="info">17 / 28</small></div>
+  </div>
+  <nav aria-label="Cameras">
+    <button id="previous" title="Previous view (←)" aria-label="Previous view"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div id="strip" class="strip"></div>
+    <button id="next" title="Next view (→)" aria-label="Next view"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+  </nav>
+  <div class="actions">
+    <button id="minus" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button id="ratio" title="Actual pixels or fit (1 / 0)" aria-label="Toggle actual pixels and fit">Fit</button>
+    <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <span class="divider"></span>
+    <a id="source" href="renders/Shio-canal.png" target="_blank" rel="noopener" aria-label="Open original PNG" title="Open the original PNG"><svg viewBox="0 0 24 24"><path d="M13 5h6v6M19 5 9 15M10 5H5v14h14v-5"/></svg></a>
+    <button id="full" title="Full screen (F, Esc to return)" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg></button>
+  </div>
+</footer>
+<button id="restore" aria-label="Show controls" title="Show controls (Esc)"><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+<dialog id="contact" aria-labelledby="sheetTitle">
+  <div class="contactBody">
+    <div class="contactHead">
+      <div class="contactTitle"><span>Kasumi &nbsp;/&nbsp; District 09</span><h2 id="sheetTitle" tabindex="-1" autofocus></h2></div>
+      <div class="contactLinks">
+        <a href="Map.html">District map</a>
+        <a href="renders/Kasumi-scale.png" target="_blank" rel="noopener">5K model
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>
+        </a>
+        <a id="gridTour" href="Tour.html#canal">360° tour</a>
+        <button id="closeGrid" title="Back to the gallery (Esc)" aria-label="Close image grid">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="prints"></div>
+  </div>
+</dialog>
+<section id="milestonePanel" aria-label="Build milestones" hidden>
+  <p id="m-error" role="alert" hidden>Couldn’t load this view. Keep Gallery.html, milestones.js and the renders folder together.</p>
+  <main hidden>
+    <section class="stage" aria-label="Selected milestone">
+      <button id="m-expand" title="Enlarge the scene" aria-label="Enlarge the scene"><img id="m-preview" alt=""></button>
+      <div class="details">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="tag"><time id="m-time"></time><span id="m-location"></span></div>
+          <h2 id="m-title"></h2>
+          <p id="m-note"></p>
+        </div>
+        <a id="m-jump">Open in 3D <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M6 5h13v13"/></svg></a>
+      </div>
+    </section>
+    <aside aria-label="Scene index">
+      <div class="row">
+        <h2>Milestones</h2>
+        <div class="controls">
+          <span id="m-counter"></span>
+          <button id="m-prev" aria-label="Previous milestone" title="Previous milestone (left arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+          <button id="m-next" aria-label="Next milestone" title="Next milestone (right arrow)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <ol id="m-index"></ol>
+      <p id="m-hint">Select a still to enlarge it. Use ← and → to browse. <a id="m-file">Full image ↗</a></p>
+    </aside>
+  </main>
+  <dialog id="m-lightbox" aria-label="Full scene">
+    <img id="m-large" alt="">
+    <button id="m-close" title="Close (Escape)" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+  </dialog>
+</section>
+<script>
+  "use strict";
+  const shots = [
+    ["Skyway", "A sweeping viaduct between a rooftop air taxi and a hotel with a curved digital sign."],
+    ["After hours", "Red brake lights and shop signs reflected on a wet crossing under two flyovers."],
+    ["Crown", "The financial district from the south, looking across the roofs toward Zenith."],
+    ["Interchange", "Overhead traffic between the giant blue iris and the hotel. A train crosses below."],
+    ["Arrival", "An electric taxi hovers above a rain-soaked landing pad in front of the skyline."],
+    ["Dream systems", "The curve of the expressway below the red portrait on the SOMA building."],
+    ["North plaza", "A luminous koi hangs over wet stone under the glass roof of a lantern-lit shopping arcade."],
+    ["Southbound", "Looking back across the amber viaduct at the southern office towers and the hotel's curved Eden sign."],
+    ["Kaze", "A rain-speckled sports coupé and the glow of the downtown intersection from just above the asphalt."],
+    ["Sky cab", "An air taxi over a rooftop landing pad, with an illuminated four-seat cabin and ring-shaped lift fans."],
+    ["Koi", "Red and silver holographic scales and ribbed fins on a koi above the crowd at North Plaza."],
+    ["Lantern row", "Bottles, bowls, lacquer trays and two ordering screens along the lantern-lit ramen counter."],
+    ["Central line", "The cab of the M07 train and its illuminated route to Kasumi Central."],
+    ["Rain walk", "A commuter in a yellow rain jacket passes under an umbrella near the busy crossing."],
+    ["Hotel blade", "A vertical sign on the curved hotel overlooks the ramps, roof lights and traffic below."],
+    ["Midnight ramen", "A bowl of ramen with braised pork, egg, scallions and nori next to a cup of green tea."],
+    ["Shio canal", "At water level, the C2 ferry waits beneath a luminous shoal of jellyfish between the two quays."],
+    ["Night ferry", "Nagi 03 at the pontoon outside Onpa Records, with an umbrella on the quay and a lifebuoy on the rail."],
+    ["Nagisa", "The last customers at a sheltered coffee counter beside the rain on the towpath."],
+    ["Moon jellies", "Three translucent jellyfish with threads of light float above the arch of Moon Bridge."],
+    ["West line", "A commuter train crosses the southern lock on the new stretch of the M07 viaduct."],
+    ["Onpa", "A late-night listening bar with illustrated record sleeves and a wall of speakers beside the entrance."],
+    ["Above the locks", "A view down from the flats to the ferry, illuminated bridges and blue reflections in the canal."],
+    ["Last table", "A fern on a latte, a green cream soda, a ferry ticket and headphones on a record sleeve."],
+    ["West passage", "Paper carp hang under a glazed roof along the path to Kasumi Central."],
+    ["Night flowers", "An attendant stands behind buckets of cut flowers at Hana, a stall under the viaduct."],
+    ["Night laundry", "The windows of Nami, a twenty-four-hour coin laundry in the lane off West Passage."],
+    ["Swift", "A red electric delivery bike with an insulated box waits in a marked bay outside Nami."]
+  ];
+  // Subject coordinates use a 640 x 320 grid. The loupe always displays the original render.
+  const spots = [
+    [[351,226,"A9 split"], [181,148,"Curved screen"], [575,268,"Landing pad"]],
+    [[428,216,"Brake lights"], [83,83,"Market signs"], [260,162,"Central line"]],
+    [[238,159,"Hotel crown"], [402,211,"SOMA tower"], [332,238,"Expressway"]],
+    [[192,236,"Air taxi"], [523,95,"Eden display"], [316,242,"Train crossing"]],
+    [[461,227,"Cabin and fans"], [117,216,"Viaduct"], [306,250,"Lower roadway"]],
+    [[198,274,"East Loop"], [355,99,"SOMA display"], [96,195,"Glass frontage"]],
+    [[264,104,"Luminous scales"], [171,195,"Noodle bar"], [320,243,"Projection well"]],
+    [[119,264,"Brake lights"], [512,73,"Eden display"], [303,209,"Upper roadway"]],
+    [[232,132,"Rain on glass"], [302,217,"Wheel and brake"], [487,191,"Tail lamps"]],
+    [[350,123,"Cabin frame"], [351,215,"Front lift fan"], [479,155,"Rear lift fan"]],
+    [[145,106,"Glass eye"], [302,153,"Fin ribs"], [437,172,"Tail scales"]],
+    [[166,123,"Bottle labels"], [244,222,"Serving trays"], [441,196,"Evening crowd"]],
+    [[458,115,"Destination board"], [256,167,"Carriage doors"], [447,210,"Headlights"]],
+    [[226,161,"Rain visor"], [93,209,"Vending machine"], [470,219,"Crossing"]],
+    [[225,111,"Hotel lettering"], [537,116,"Koi display"], [346,186,"Junction"]],
+    [[260,158,"Braised pork"], [309,142,"Scallions"], [361,173,"Soft-boiled egg"]],
+    [[93,64,"Nagisa sign"], [298,93,"Moon jellies"], [421,213,"C2 ferry"]],
+    [[375,161,"Wheelhouse"], [222,187,"Lifebuoy"], [550,180,"On the quay"]],
+    [[193,177,"Espresso machine"], [255,182,"Barista"], [453,185,"Rain on the quay"]],
+    [[278,108,"Bell and ribs"], [431,161,"Trailing filaments"], [367,224,"Moon Bridge"]],
+    [[518,81,"Driver’s cab"], [337,111,"Route M07"], [401,242,"Lock 01"]],
+    [[322,92,"Onpa Records"], [240,183,"Sleeve artwork"], [562,192,"Speaker wall"]],
+    [[207,231,"West bank"], [283,142,"Light over water"], [361,233,"Ferry roof"]],
+    [[171,191,"Latte art"], [278,121,"Cream soda"], [499,189,"Headphones"]],
+    [[325,78,"Paper carp"], [297,139,"To Central"], [162,174,"Parcel lockers"]],
+    [[187,242,"Cut flowers"], [272,187,"Night shift"], [462,164,"Price board"]],
+    [[211,101,"Nami sign"], [312,157,"Wash and dry"], [413,174,"Last load"]],
+    [[392,103,"Headlamp"], [228,95,"Insulated box"], [407,240,"Front wheel"]]
+  ];
+  const id = name => document.getElementById(name);
+  const stage = id("stage"), photo = id("photo"), strip = id("strip"), notice = id("notice");
+  const pairs = new Set([21,23,25,27]);
+  const compare = id("compare"), earlier = id("earlier"), split = id("split"), rule = id("rule");
+  let request = 0, portion = 37, movingRule = null;
+  const number = i => String(i+1).padStart(2, "0");
+  const thumb = i => "renders/thumbs/" + number(i) + ".png";
+  const sets = ["city","detailset","canal"];
+  const starts = [0,8,16,shots.length];
+  const bookmark = starts.slice(0,-1);
+  const group = i => starts.findIndex(end => end > i) - 1;
+  const nearby = ["sky", "street", "sky", "express", "pad", "sky", "plaza", "express",
+                  "street", "pad", "plaza", "plaza", "express", "street", "sky", "plaza",
+                  "nagisa", "nagisa", "nagisa", "canal", "canal", "nagisa", "canal", "nagisa", "passage", "passage", "court", "court"];
+  let current = 16, generation = 0, width = 5120, height = 2560, zoom = 1, x = 0, y = 0, drag, spot = -1;
+  const clamp = (a, limit) => Math.max(-limit, Math.min(a, limit));
+  const fit = () => Math.min(1/window.devicePixelRatio, stage.clientWidth/width, stage.clientHeight/height);
+  const nativeZoom = () => 1 / (fit() * window.devicePixelRatio);
+  const byHash = () => {
+    const tag = location.hash.slice(1).split("/")[0].toLowerCase();
+    if (!tag || tag === "canal" || tag === "updates") return 16;
+    if (tag === "close-ups") return 8;
+    const match = shots.findIndex(([name],i) =>
+      name.toLowerCase().replaceAll(" ","-") === tag || String(i+1) === tag || number(i) === tag);
+    return Math.max(0, match);
+  };
+
+  // The old photograph and the new one share a lens and an optical centre.
+  // Keep the divider inside the visible crop, even at 1:1 or after panning.
+  function placeSplit(value) {
+    portion = Math.max(0, Math.min(100, value));
+    const x0 = parseFloat(photo.style.left), y0 = parseFloat(photo.style.top);
+    const w = parseFloat(photo.style.width), h = parseFloat(photo.style.height);
+    const left = Math.max(x0,0), top = Math.max(y0,0);
+    const width = Math.min(stage.clientWidth,x0+w) - left;
+    const height = Math.min(stage.clientHeight,y0+h) - top;
+    const cut = width * portion / 100;
+    Object.assign(split.style, {left:left+"px", top:top+"px", width:width+"px", height:height+"px"});
+    rule.style.left = cut + "px";
+    rule.setAttribute("aria-valuenow", Math.round(portion));
+    rule.setAttribute("aria-valuetext", Math.round(portion) + "% first survey");
+    earlier.style.clipPath = "inset(0 " + Math.max(0,x0+w-left-cut) + "px 0 0)";
+    id("oldLabel").style.visibility = cut < id("oldLabel").getBoundingClientRect().width + width*.025 + 13 ? "hidden" : "";
+    id("newLabel").style.visibility = width-cut < id("newLabel").getBoundingClientRect().width + width*.025 + 13 ? "hidden" : "";
+  }
+
+  function endSplit() {
+    ++request;
+    movingRule = null;
+    if (document.activeElement === rule) compare.focus({preventScroll:true});
+    earlier.hidden = split.hidden = true;
+    earlier.removeAttribute("src");
+    compare.setAttribute("aria-pressed", "false");
+    id("compareName").textContent = "Before / after";
+  }
+
+  async function toggleSplit() {
+    if (photo.hidden || !pairs.has(current+1)) return;
+    if (compare.getAttribute("aria-pressed") === "true") return endSplit();
+    const ticket = ++request;
+    leaveSpot();
+    compare.setAttribute("aria-pressed","true");
+    id("compareName").textContent = "Loading…";
+    earlier.src = "renders/before/" + number(current) + ".jpg";
+    earlier.alt = shots[current][0] + " in the first survey from the same camera";
+    try {
+      await earlier.decode();
+      if (request !== ticket) return;
+      id("compareName").textContent = "Close split";
+      portion = 37;
+      earlier.hidden = split.hidden = false;
+      layout();
+      rule.focus({preventScroll:true});
+    } catch {
+      if (request !== ticket) return;
+      endSplit();
+      id("compareName").textContent = "Retry comparison";
+    }
+  }
+
+  function layout() {
+    if (!stage.clientWidth || !stage.clientHeight) return;
+    id("tour").href = "Tour.html#" + nearby[current] + "/" + number(current) + (spot >= 0 ? "/" + (spot + 1) : "");
+    if (spot >= 0) {
+      const [px,py] = spots[current][spot];
+      zoom = nativeZoom();
+      x = (.5-px/640) * width / devicePixelRatio;
+      y = (.5-py/320) * height / devicePixelRatio;
+    }
+    const scale = fit() * zoom;
+    const w = width * scale, h = height * scale;
+    x = clamp(x, Math.max(0, (w - stage.clientWidth)/2));
+    y = clamp(y, Math.max(0, (h - stage.clientHeight)/2));
+    photo.style.width = w + "px";
+    photo.style.height = h + "px";
+    const align = v => Math.round(v * devicePixelRatio) / devicePixelRatio;
+    photo.style.left = align((stage.clientWidth-w)/2+x) + "px";
+    photo.style.top = align((stage.clientHeight-h)/2+y) + "px";
+    compare.hidden = photo.hidden || spot >= 0 || !pairs.has(current+1);
+    if (!compare.hidden) {
+      const pad = Math.max(0, parseFloat(photo.style.top));
+      id("pairTools").style.left = Math.max(0, parseFloat(photo.style.left)) + "px";
+      id("pairTools").style.top = pad + "px";
+      id("pairTools").classList.toggle("above", pad >= compare.getBoundingClientRect().height * 1.65);
+    }
+    if (!split.hidden) {
+      for (const p of ["left","top","width","height"]) earlier.style[p] = photo.style[p];
+      placeSplit(portion);
+    }
+    id("ratio").textContent = zoom === 1 && spot < 0 ? "Fit" : Math.round(scale * window.devicePixelRatio * 100) + "%";
+    stage.classList.toggle("zoom", zoom > 1);
+  }
+
+  function inspect(n) {
+    if (photo.hidden) return;
+    endSplit();
+    const items = spots[current];
+    spot = (n + items.length) % items.length;
+    id("spotNo").textContent = (spot + 1) + " / " + items.length;
+    id("spotName").textContent = items[spot][2];
+    id("loupe").hidden = false;
+    id("inspect").setAttribute("aria-pressed", true);
+    layout();
+  }
+
+  function leaveSpot() {
+    if (spot < 0) return;
+    spot = -1;
+    if (id("loupe").contains(document.activeElement)) id("inspect").focus({preventScroll:true});
+    id("loupe").hidden = true;
+    id("inspect").setAttribute("aria-pressed", false);
+  }
+
+  function magnify(to, px = stage.clientWidth/2, py = stage.clientHeight/2) {
+    leaveSpot();
+    const old = zoom;
+    zoom = Math.max(1, Math.min(to, Math.max(4, 2 * nativeZoom())));
+    x += (x + stage.clientWidth/2 - px) * (zoom/old - 1);
+    y += (y + stage.clientHeight/2 - py) * (zoom/old - 1);
+    layout();
+  }
+
+  function toggle(px, py) {
+    magnify(zoom > 1 || spot >= 0 ? 1 : Math.max(nativeZoom(), 2), px, py);
+  }
+
+  function choose(i, startSpot = -1, showSplit = false) {
+    if (!artAvailable) return;
+    if (!id("milestonePanel").hidden) {
+      progress.close();
+      history.replaceState(null, "", "#" + number(i));
+    }
+    endSplit();
+    const ticket = ++generation;
+    current = (i + shots.length) % shots.length;
+    const active = group(current);
+    bookmark[active] = current;
+    sets.forEach((name, n) => id(name).setAttribute("aria-pressed", n === active));
+    const count = starts[active+1] - starts[active];
+    strip.style.setProperty("--count", count);
+    strip.style.setProperty("--row", Math.ceil(count/2));
+    const [name, alt] = shots[current];
+    const file = "renders/" + name.replaceAll(" ", "-") + ".png";
+    drag = null;
+    photo.hidden = true;
+    id("draft").src = current === 16 ? "renders/Canal-preview.png" : thumb(current);
+    id("draft").hidden = false;
+    id("inspect").disabled = true;
+    stage.setAttribute("aria-busy", "true");
+    photo.alt = alt;
+    id("source").href = file;
+    id("map").href = "Map.html" + (current >= 24 ? "#west-passage" : active === 2 ? "#shio-canal" : "#downtown");
+    id("title").textContent = name;
+    document.title = name + " · Kasumi 09";
+    const position = number(current) + " / " + number(shots.length-1);
+    id("info").textContent = position;
+    const inStrip = strip.contains(document.activeElement);
+    Array.from(strip.children).forEach((button, index) => {
+      button.setAttribute("aria-pressed", index === current);
+      button.hidden = group(index) !== active;
+    });
+    if (inStrip) strip.children[current].focus({preventScroll:true});
+    width = 5120;
+    height = width/2;
+    notice.textContent = "Loading " + name + "…";
+    notice.hidden = false;
+    magnify(1);
+    photo.src = file;
+    photo.decode().then(() => {
+      if (ticket !== generation) return;
+      width = photo.naturalWidth;
+      height = photo.naturalHeight;
+      photo.hidden = false;
+      id("draft").hidden = true;
+      id("inspect").disabled = false;
+      stage.setAttribute("aria-busy", "false");
+      notice.hidden = true;
+      id("info").textContent = position + "  ·  " + width + " × " + height;
+      if (startSpot >= 0) inspect(startSpot);
+      else {
+        layout();
+        if (showSplit) toggleSplit();
+      }
+    }).catch(() => {
+      if (ticket !== generation) return;
+      stage.setAttribute("aria-busy", "false");
+      notice.textContent = "Could not open " + file + ". Keep the renders folder next to Gallery.html.";
+      notice.hidden = false;
+    });
+  }
+
+  async function fullscreen() {
+    if (document.body.classList.contains("immersive")) {
+      document.body.classList.remove("immersive");
+    } else if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      try {
+        await document.body.requestFullscreen();
+      } catch {
+        document.body.classList.add("immersive");
+      }
+    }
+  }
+
+  shots.forEach(([name], i) => {
+    const button = document.createElement("button");
+    button.title = number(i) + " · " + name;
+    if (pairs.has(i+1)) button.title += " · Before / after available (B)";
+    button.setAttribute("aria-label", name);
+    button.onclick = () => choose(i);
+    const image = new Image();
+    image.dataset.file = thumb(i);
+    image.alt = "";
+    button.append(image);
+    strip.append(button);
+  });
+
+  const contact = id("contact");
+  function openGrid() {
+    if (contact.open) return;
+    const active = group(current);
+    id("sheetTitle").textContent = ["Downtown","Close-ups","Shio Canal & West Passage"][active];
+    id("gridTour").href = "Tour.html#" + (active === 2 ? "canal" : nearby[current]);
+    const prints = id("prints");
+    prints.replaceChildren();
+    for (let i=starts[active]; i<starts[active+1]; i++) {
+      const [name, description] = shots[i];
+      const tile = document.createElement("article"), btn = document.createElement("button");
+      const image = new Image(), caption = document.createElement("span"), num = document.createElement("b");
+      btn.className = "print";
+      btn.setAttribute("aria-label","View " + name);
+      image.src = thumb(i);
+      image.alt = description;
+      caption.className = "printName";
+      num.textContent = number(i);
+      caption.append(num,name);
+      btn.append(image,caption);
+      btn.onclick = () => { contact.close(); choose(i); };
+      tile.append(btn);
+      if (pairs.has(i+1)) {
+        const then = document.createElement("button");
+        then.className = "then";
+        then.append(compare.querySelector("svg").cloneNode(true), "Compare");
+        then.setAttribute("aria-label", "Compare " + name);
+        then.onclick = () => { contact.close(); choose(i,-1,true); };
+        tile.append(then);
+      }
+      prints.append(tile);
+    }
+    contact.showModal();
+    contact.scrollTop = 0;
+  }
+  id("openGrid").onclick = openGrid;
+  id("closeGrid").onclick = () => contact.close();
+  id("next").onclick = () => choose(current+1);
+  compare.onclick = toggleSplit;
+  id("previous").onclick = () => choose(current-1);
+  sets.forEach((name, n) => id(name).onclick = () => choose(bookmark[n]));
+  id("inspect").onclick = () => spot < 0 ? inspect(0) : magnify(1);
+  id("nextSpot").onclick = () => inspect(spot+1);
+  id("prevSpot").onclick = () => inspect(spot-1);
+  id("closeSpot").onclick = () => magnify(1);
+  id("plus").onclick = () => magnify(zoom*1.45);
+  id("minus").onclick = () => magnify(zoom/1.45);
+  id("ratio").onclick = () => magnify(zoom > 1 ? 1 : nativeZoom());
+  id("full").onclick = fullscreen;
+  id("restore").onclick = fullscreen;
+
+  stage.addEventListener("wheel", e => {
+    e.preventDefault();
+    magnify(zoom * Math.exp(-e.deltaY * (e.deltaMode ? 0.08 : 0.0018)),
+            e.clientX-stage.offsetLeft, e.clientY-stage.offsetTop);
+  }, {passive:false});
+  const fingers = new Map();
+  let pinch;
+  function touchPair() {
+    const [a,b] = fingers.values();
+    return {distance:Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)), x:(a.x+b.x)/2, y:(a.y+b.y)/2};
+  }
+  function moveRule(e) {
+    const rect = split.getBoundingClientRect();
+    if (rect.width) placeSplit(100 * (e.clientX-rect.left) / rect.width);
+  }
+  stage.onpointerdown = e => {
+    if (e.button !== 0 || photo.hidden || e.target.closest("#loupe,#compare")) return;
+    if (e.target.closest("#rule")) {
+      if (movingRule !== null) return;
+      movingRule = e.pointerId;
+      rule.setPointerCapture(e.pointerId);
+      rule.focus({preventScroll:true});
+      moveRule(e);
+      return;
+    }
+    if (movingRule !== null) return;
+    stage.setPointerCapture(e.pointerId);
+    if (e.pointerType === "touch") {
+      fingers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+      if (fingers.size === 2) {pinch = touchPair();drag = null;}
+    }
+    if (!e.isPrimary) return;
+    drag = {x, y, px:e.clientX, py:e.clientY, moved:false};
+  };
+  rule.onlostpointercapture = e => {
+    if (movingRule === e.pointerId) movingRule = null;
+  };
+  stage.onpointermove = e => {
+    if (movingRule === e.pointerId) return moveRule(e);
+    if (fingers.has(e.pointerId)) {
+      fingers.set(e.pointerId, {x:e.clientX,y:e.clientY});
+      if (pinch && fingers.size === 2) {
+        const pair = touchPair();
+        magnify(zoom * pair.distance/pinch.distance, pinch.x-stage.offsetLeft, pinch.y-stage.offsetTop);
+        x += pair.x-pinch.x; y += pair.y-pinch.y;
+        pinch = pair;
+        layout();
+        return;
+      }
+    }
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.px, dy = e.clientY - drag.py;
+    if (Math.hypot(dx,dy) > 5) drag.moved = true;
+    if (drag.moved && zoom > 1) {
+      leaveSpot();
+      x = drag.x + dx;
+      y = drag.y + dy;
+      layout();
+    }
+  };
+  stage.onpointerup = e => {
+    if (movingRule === e.pointerId) { movingRule = null; return; }
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinch = null;
+    if (!drag || !e.isPrimary) return;
+    if (!drag.moved) toggle(e.clientX-stage.offsetLeft,e.clientY-stage.offsetTop);
+    else if (zoom === 1 && Math.abs(e.clientX-drag.px) > 50) choose(current + Math.sign(drag.px-e.clientX));
+    drag = null;
+  };
+  stage.onpointercancel = e => {
+    if (movingRule === e.pointerId) movingRule = null;
+    fingers.delete(e.pointerId);
+    drag = pinch = null;
+  };
+  document.addEventListener("keydown", e => {
+    if (e.metaKey || e.altKey || e.ctrlKey) return;
+    if (id("m-lightbox").open) return;
+    if (e.key.toLowerCase() === "m") {
+      e.preventDefault();
+      id("milestonesButton").click();
+      return;
+    }
+    if (!id("milestonePanel").hidden) {
+      const groupIndex = ["d","c","s"].indexOf(e.key.toLowerCase());
+      if (groupIndex >= 0 && artAvailable) choose(bookmark[groupIndex]);
+      return;
+    }
+    if (contact.open) {
+      if (e.key.toLowerCase() === "g") { e.preventDefault(); contact.close(); }
+      return;
+    }
+    if (e.target === rule) {
+      const step = e.shiftKey ? 10 : 2;
+      const stops = {ArrowLeft:portion-step, ArrowDown:portion-step, ArrowRight:portion+step,
+                     ArrowUp:portion+step, Home:0, End:100};
+      if (Object.hasOwn(stops,e.key)) {
+        placeSplit(stops[e.key]);
+        e.preventDefault();
+        return;
+      }
+    }
+    switch (e.key.toLowerCase()) {
+      case "arrowleft": choose(current-1); break;
+      case "arrowright": choose(current+1); break;
+      case "home": choose(0); break;
+      case "end": choose(shots.length-1); break;
+      case "c": choose(bookmark[1]); break;
+      case "d": choose(bookmark[0]); break;
+      case "s": choose(bookmark[2]); break;
+      case "b": toggleSplit(); break;
+      case "g": openGrid(); break;
+      case "i": inspect(e.shiftKey ? (spot < 0 ? -1 : spot-1) : spot+1); break;
+      case "+": case "=": magnify(zoom*1.45); break;
+      case "-": magnify(zoom/1.45); break;
+      case "0": magnify(1); break;
+      case "1": magnify(nativeZoom()); break;
+      case "f": fullscreen(); break;
+      case "escape":
+        if (compare.getAttribute("aria-pressed") === "true") endSplit();
+        else if (spot >= 0) magnify(1);
+        else document.body.classList.remove("immersive");
+        break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+  new ResizeObserver(layout).observe(stage);
+  let artAvailable = null;
+  const progress=(()=>{
+    const panel=id("milestonePanel");
+    const $ = id=>document.getElementById("m-"+id);
+    const pad=n=>String(n).padStart(2,'0');
+    const path=scene=>'renders/follow/'+scene.image;
+    let scenes=[], current=0, signature='', loading=false;
+    function reveal(){
+      const rail=$('index'),selected=rail.querySelector('[aria-current]');
+      if(!selected||rail.scrollHeight<=rail.clientHeight)return;
+      const rect=selected.getBoundingClientRect(),view=rail.getBoundingClientRect();
+      if(rect.top<view.top)rail.scrollTop+=rect.top-view.top;
+      if(rect.bottom>view.bottom)rail.scrollTop+=rect.bottom-view.bottom;
+    }
+    new ResizeObserver(reveal).observe($('index'));
+    function select(i,remember=true){
+      if(i<0||i>=scenes.length)return;
+      current=i;
+      const s=scenes[i],url=path(s);
+      $('time').dateTime=$('time').textContent=s.at;
+      $('location').textContent=s.person+'   /   '+s.place;
+      $('title').textContent=s.title;
+      $('note').textContent=s.note;
+      $('jump').href='Follow.html?person='+encodeURIComponent(s.person)+'&at='+s.at+'&paused=1';
+      $('jump').setAttribute('aria-label','Open in 3D with '+s.person+' at '+s.at);
+      $('file').href=url;
+      $('preview').src=$('large').src=url;
+      $('preview').alt=$('large').alt=s.alt;
+      $('counter').textContent=pad(i+1)+' / '+pad(scenes.length);
+      $('prev').disabled=i===0;
+      $('next').disabled=i===scenes.length-1;
+      const nodes=$('index').querySelectorAll('button');
+      for(const b of nodes)b.removeAttribute('aria-current');
+      nodes[i].setAttribute('aria-current','true');
+      reveal();
+      if (remember && !window.matchMedia('(min-width:921px)').matches) panel.scrollTop=0;
+      // #milestones follows the newest addition. A scene id pins an earlier view.
+      if(remember)history.replaceState(null,'','#milestones'+(i===scenes.length-1?'':'/'+s.id));
+    }
+    function selectHash(){
+      const index=scenes.findIndex(s=>s.id===location.hash.split('/')[1]);
+      select(index<0?scenes.length-1:index,false);
+    }
+    window.kasumiMilestones=data=>{
+      const key=JSON.stringify(data);
+      if(key===signature)return;
+      signature=key;
+      scenes=data;
+      const rows=data.map((scene,i)=>{
+        const li=document.createElement('li'),b=document.createElement('button');
+        const text=document.createElement('span'),by=document.createElement('small');
+        const image=new Image();
+        image.src=path(scene);
+        image.alt='';
+        by.textContent=pad(i+1)+'  /  '+scene.person+'   ·   '+scene.at;
+        text.append(by,scene.title);
+        b.className='item';
+        b.append(image,text);
+        b.onclick=()=>select(i);
+        li.append(b);
+        return li;
+      });
+      $('index').replaceChildren(...rows);
+      $('index').closest('main').hidden=false;
+      selectHash();
+    };
+    function refresh(){
+      if(loading||document.hidden||panel.hidden)return;
+      loading=true;
+      // A local script works directly from file URLs without a web server.
+      const script=document.createElement('script');
+      script.src='milestones.js?v='+Date.now();
+      script.onload=script.onerror=e=>{
+        $('error').hidden=e.type==='load'&&!!scenes.length;
+        loading=false;
+        script.remove();
+      };
+      document.head.append(script);
+    }
+    $('prev').onclick=()=>select(current-1);
+    $('next').onclick=()=>select(current+1);
+    $('latest').onclick=()=>{select(scenes.length-1);refresh()};
+    $('expand').onclick=()=>$('lightbox').showModal();
+    $('large').onclick=$('close').onclick=()=>$('lightbox').close();
+    addEventListener('keydown',e=>{
+      if(panel.hidden||e.altKey||e.ctrlKey||e.metaKey||!scenes.length)return;
+      if(e.key==='ArrowLeft')select(current-1);
+      else if(e.key==='ArrowRight')select(current+1);
+      else if(e.key==='Home')select(0);
+      else if(e.key==='End')select(scenes.length-1);
+      else return;
+      e.preventDefault();
+    });
+
+    addEventListener('focus',refresh);
+    document.addEventListener('visibilitychange',refresh);
+    setInterval(refresh,20000);
+    return {
+      open(){
+        document.body.classList.add('progress');
+        document.body.classList.remove('immersive');
+        panel.hidden=false;
+        document.title='Milestones · Kasumi 09';
+        for (const name of sets)id(name).setAttribute('aria-pressed','false');
+        id('milestonesButton').setAttribute('aria-pressed','true');
+        selectHash();
+        refresh();
+      },
+      close(){
+        if($('lightbox').open)$('lightbox').close();
+        document.body.classList.remove('progress');
+        panel.hidden=true;
+        id('milestonesButton').setAttribute('aria-pressed','false');
+      }
+    };
+  })();
+  id("milestonesButton").onclick = () => {
+    if (location.hash === "#milestones") progress.open();
+    else location.hash = "milestones";
+  };
+  function fromLink() {
+    if (contact.open) contact.close();
+    if (artAvailable === false || /^#milestones(?:\/|$)/.test(location.hash)) {
+      progress.open();
+      return;
+    }
+    if (!artAvailable) return;
+    const point = location.hash.split("/")[1];
+    choose(byHash(), /^[123]$/.test(point) ? Number(point)-1 : -1, point === "compare");
+    if (location.hash === "#updates" || point === "grid") openGrid();
+  }
+  window.addEventListener("hashchange", fromLink);
+  // A checkout containing only the compact browser captures can still show
+  // milestones. Only load the original strip if the Blender set is installed.
+  const proof = new Image();
+  proof.onload = proof.onerror = () => {
+    artAvailable = Boolean(proof.naturalWidth);
+    document.body.classList.toggle("noArt", !artAvailable);
+    if (artAvailable) {
+      for (const img of strip.querySelectorAll("img")) img.src = img.dataset.file;
+    }
+    fromLink();
+  };
+  proof.src = thumb(16);
+  fromLink();
+</script>
+</body>
+</html>

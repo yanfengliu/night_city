@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url';
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 export function standalone() {
   const html = read('Follow.html')
-    .replace(/<a href="Supper\.html">[^<]+<\/a>/g, '')
-    .replace(' href="Supper.html" title="Open the Supper gallery"', '')
+    .replace(/<a href="(?:Supper\.html|Gallery\.html#milestones)">[^<]+<\/a>/g, '')
+    .replace(' href="Gallery.html#milestones" title="Open the city gallery"', '')
     .replace(
       /<link rel="stylesheet" href="follow\/view\.css"\s*\/?>/,
       () => '<style>\n' + read('follow/view.css') + '\n</style>',
