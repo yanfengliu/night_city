@@ -1,5 +1,7 @@
 # Nami Court at 23:41
 
+[Follow a resident in 3D](../Follow.html) to walk from an apartment to work and back with Mei, Ren or Nao. The [walkthrough and rebuild guide](../follow/README.md) covers the 3D viewer, the clock shared with this map and four recordings for the Simu inspector.
+
 [Open the offline viewer](../Supper.html) from a local checkout. Use the arrow keys for the five stills, choose **Day map** to watch the court, or pick any resident and click a stop in their itinerary. The map starts four minutes before the posted 23:45 ferry. Its clock runs from 07:00 to 01:20 the following day.
 
 [![Mei reads in the laundry beside the last two running washes](../renders/supper/31.webp)](../Supper.html)
