@@ -13,7 +13,12 @@
   function onDay(p, input) {
     const t = parseTime(input);
     if (!Number.isFinite(t)) return p.start;
-    if (t < p.start && p.end >= 86400 && t + 86400 <= p.end) return t + 86400;
+    if (t < 86400 && t < p.start && p.end >= 86400) {
+      const next = t + 86400;
+      if (next <= p.end) return next;
+      // Outside the overnight shift, choose the nearer end of the gap.
+      return next - p.end < p.start - t ? p.end : p.start;
+    }
     return K.clamp(t, p.start, p.end);
   }
   class Playback {

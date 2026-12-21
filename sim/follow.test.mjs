@@ -170,6 +170,25 @@ test('all lift reservations keep the car under its passenger and open the doors 
   }
 });
 
+test('only the occupied Onpa turntable spins through the guest set and handover', () => {
+  const ren = K.byName.get('Ren');
+  for (const [time, operator, place] of [
+    ['19:00:00', 'Mako', 'deck'],
+    ['20:41:42', undefined, undefined],
+    ['20:42:00', 'Ren', 'deck'],
+    ['21:04:00', 'Ren', 'studio'],
+  ]) {
+    const t = K.onDay(ren, time);
+    const frame = K.frameAt(ren, t, { stage: 1 });
+    assert.equal(frame.people.find((s) => s.pose === 'mix')?.person.id, operator, time);
+    const spindles = frame.objects.filter((o) => o.name === 'Spindle');
+    assert.equal(spindles.length, 2);
+    const spinning = spindles.filter(({ model }) => Math.abs(model[1]) > 0.01);
+    assert.equal(spinning.length, operator ? 1 : 0, time);
+    if (place) close(spinning[0].model[13], K.stops[place][1], 0.1);
+  }
+});
+
 test('Kome serves order 07 while the two numbered washers run, then changes customers', () => {
   const { shutter } = K.day;
   const scene = K.frameAt(K.byName.get('Nao'), shutter);
@@ -189,6 +208,31 @@ test('Kome serves order 07 while the two numbered washers run, then changes cust
     assert.equal(K.machineAt(cycle, cycle.end - 1).minutes, 1);
     assert.equal(K.machineAt(cycle, cycle.end).minutes, 0);
     assert.equal(K.machineAt(cycle, cycle.end + 54).fill, 0);
+  }
+});
+
+test('wall-clock jumps use the nearest shift boundary when the day wraps past midnight', () => {
+  for (const p of K.leads) {
+    const last = p.end - 86400;
+    const middle = (last + p.start) / 2;
+    for (const [seconds, expected] of [
+      [0, 86400],
+      [last - 1, p.end - 1],
+      [last, p.end],
+      [last + 1, p.end],
+      [Math.ceil(middle) - 1, p.end],
+      [Math.ceil(middle), p.start],
+      [p.start - 1, p.start],
+      [p.start, p.start],
+      [p.start + 1, p.start + 1],
+      [86399, 86399],
+    ]) {
+      for (const value of [seconds, String(seconds), K.stamp(seconds)])
+        assert.equal(K.onDay(p, value), expected, p.id + ' ' + value);
+    }
+    assert.equal(K.onDay(p, middle), p.start);
+    assert.equal(K.onDay(p, 86400.5), 86400.5);
+    assert.equal(K.onDay(p, String(86400 + p.start)), p.end);
   }
 });
 

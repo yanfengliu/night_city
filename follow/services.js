@@ -161,11 +161,11 @@
     const { hero: h } = frame;
     if (h.y > 130 && h.x < -164) {
       frame.put('Back catalog');
-      const operator = frame.people.find((a) => a.pose === 'mix' && a.person.id === 'Ren');
       for (const side of [-1, 1]) {
         const y = 144 + side * 0.555;
         frame.put('Deck controls', trs(-204.126, y, 0));
-        const rotation = operator && Math.abs(operator.y - y) < 0.27 ? (-frame.stage * K.tau * 5) / 9 : 0;
+        const playing = frame.people.some((a) => a.pose === 'mix' && Math.abs(a.y - y) < 0.27);
+        const rotation = playing ? (-frame.stage * K.tau * 5) / 9 : 0;
         frame.put('Spindle', trs(-204.564, y + 0.053, 1.385, rotation));
       }
     }
