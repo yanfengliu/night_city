@@ -298,6 +298,10 @@ function draw() {
 }
 function update() {
   $('when').textContent = timestamp(time);
+  const lead = ['Mei', 'Ren', 'Nao'].includes(selected.id);
+  const start = lead && mapMode && activity(selected, time) ? '&at=' + time : '';
+  $('follow3d').href = lead ? 'Follow.html?person=' + selected.id + start : 'Follow.html';
+  $('follow3d').title = lead ? 'Follow ' + selected.id + ' in 3D' : 'Follow Mei, Ren or Nao in 3D';
   $('clock').value = time;
   const current = activity(selected, time);
   if (current !== active) {
