@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "at": 85260,
+  "actors": [
+    {
+      "id": "Mei",
+      "action": "read novel",
+      "place": "bench",
+      "start": 83974,
+      "end": 86366,
+      "xy": [
+        -113.401,
+        97.4
+      ],
+      "facing": null
+    },
+    {
+      "id": "Ren",
+      "action": "queue",
+      "place": "first",
+      "start": 85247,
+      "end": 85275,
+      "xy": [
+        -107.27,
+        96.355
+      ],
+      "facing": null
+    },
+    {
+      "id": "Yui",
+      "action": "staff Hana",
+      "place": "ribbon",
+      "start": 73504,
+      "end": 86100,
+      "xy": [
+        -111.13,
+        80.105
+      ],
+      "facing": null
+    },
+    {
+      "id": "Jun",
+      "action": "collect bouquet",
+      "place": "flowers",
+      "start": 85198,
+      "end": 85303,
+      "xy": [
+        -111.17,
+        81.845
+      ],
+      "facing": null
+    },
+    {
+      "id": "Aki",
+      "action": "scan parcel",
+      "place": "lockers",
+      "start": 85195,
+      "end": 85298,
+      "xy": [
+        -117.56,
+        85.7
+      ],
+      "facing": null
+    },
+    {
+      "id": "Riku",
+      "action": "drink coffee",
+      "place": "coffee",
+      "start": 85194,
+      "end": 85314,
+      "xy": [
+        -105.44,
+        94.61
+      ],
+      "facing": null
+    },
+    {
+      "id": "Nao",
+      "action": "staff Kome",
+      "place": "grill",
+      "start": 79201,
+      "end": 90000,
+      "xy": [
+        -105.99499999999999,
+        97.33500000000001
+      ],
+      "facing": null
+    },
+    {
+      "id": "Sora",
+      "action": "eat soup",
+      "place": "blue",
+      "start": 84491,
+      "end": 85631,
+      "xy": [
+        -107.21,
+        99.155
+      ],
+      "facing": null
+    },
+    {
+      "id": "Iori",
+      "action": "drink tea",
+      "place": "red",
+      "start": 84753,
+      "end": 85593,
+      "xy": [
+        -107.21,
+        98.345
+      ],
+      "facing": null
+    },
+    {
+      "id": "Tao",
+      "action": "collect supper",
+      "place": "till",
+      "start": 85229,
+      "end": 85275,
+      "xy": [
+        -107.22999999999999,
+        97.33500000000001
+      ],
+      "facing": null
+    }
+  ],
+  "origin": [
+    -105.91,
+    97.885,
+    0.191
+  ],
+  "order": {
+    "number": 7,
+    "customer": "Tao",
+    "cook": "Nao"
+  },
+  "loads": [
+    {
+      "owner": "Mei",
+      "drum": "drumA",
+      "start": 83971,
+      "end": 86371
+    },
+    {
+      "owner": "Ren",
+      "drum": "drumB",
+      "start": 85115,
+      "end": 87035
+    }
+  ],
+  "stock": 8
+}

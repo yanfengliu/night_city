@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nami Court · Kasumi 09</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #0c1216;
+        --line: #2e393d;
+        --light: #f0efe6;
+        --fog: #9faeb3;
+        --teal: #81e5d3;
+        --gold: #ffc081;
+        font:
+          16px/1.5 'Segoe UI',
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--light);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      a,
+      select,
+      input {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        accent-color: var(--gold);
+      }
+      button,
+      a,
+      select {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        text-decoration: none;
+      }
+      button:hover,
+      a:hover,
+      button[aria-pressed='true'] {
+        color: var(--gold);
+      }
+      :focus-visible {
+        outline: 2px solid var(--teal);
+        outline-offset: 3px;
+      }
+      small,
+      .mono,
+      time,
+      .tab,
+      #open,
+      .step i,
+      .tag {
+        font:
+          600 0.76rem/1.3 Consolas,
+          monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .wrap {
+        width: min(95%, 2220px);
+        margin: auto;
+        padding-bottom: 2.3vh;
+      }
+      header,
+      nav,
+      .brand,
+      .tools,
+      .sub,
+      .range,
+      footer,
+      .meta {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+      }
+      header {
+        justify-content: space-between;
+        height: clamp(70px, 9vh, 105px);
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 2.6vh;
+      }
+      .brand {
+        gap: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.23em;
+      }
+      .stamp {
+        display: grid;
+        place-content: center;
+        width: 2.5em;
+        aspect-ratio: 1;
+        background: var(--gold);
+        color: var(--ink);
+        border-radius: 50%;
+        letter-spacing: -0.065em;
+        font-size: 1rem;
+      }
+      .brand small {
+        border-left: 1px solid var(--line);
+        padding-left: 1.24rem;
+        color: var(--fog);
+        font-weight: 400;
+      }
+      nav {
+        height: 100%;
+        gap: 2rem;
+      }
+      .tab {
+        height: 100%;
+        border-bottom: 2px solid transparent;
+        color: var(--fog);
+      }
+      .tab[aria-pressed='true'] {
+        border-bottom-color: var(--gold);
+      }
+      #when {
+        color: var(--teal);
+        font-size: 1.04rem;
+        letter-spacing: 0.06em;
+        min-width: 6.3em;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(295px, 23vw, 430px);
+        gap: 2.7vw;
+      }
+      .stage {
+        position: relative;
+        aspect-ratio: 2;
+        background: #111d23;
+        overflow: hidden;
+      }
+      #photo,
+      svg {
+        display: block;
+        object-fit: cover;
+        width: 100%;
+        height: 100%;
+      }
+      #open {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.55em 0.75em;
+        border: 1px solid #ffffff3a;
+        background: #0b1017ca;
+        border-radius: 2px;
+      }
+      .caption {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin: 1.25rem 0 1.5rem;
+      }
+      .caption h1 {
+        font:
+          normal clamp(1.7rem, 2.2vw, 3rem)/1.12 Georgia,
+          serif;
+        margin: 0;
+        letter-spacing: -0.025em;
+      }
+      .caption .mono,
+      .tag {
+        color: var(--gold);
+      }
+      .tools {
+        margin-left: auto;
+      }
+      .tools button {
+        border: 1px solid var(--line);
+        width: 2.7rem;
+        height: 2.7rem;
+        border-radius: 50%;
+        font-size: 1.36rem;
+        line-height: 1;
+      }
+      #reel {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.78rem;
+      }
+      #reel button {
+        position: relative;
+        text-align: left;
+        color: var(--fog);
+        font-size: 0.85rem;
+      }
+      #reel img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 2;
+        object-fit: cover;
+        border: 2px solid transparent;
+        opacity: 0.61;
+        margin-bottom: 0.43rem;
+      }
+      #reel button[aria-pressed='true'] img,
+      #reel button:hover img {
+        border-color: var(--gold);
+        opacity: 1;
+      }
+      #reel button[aria-pressed='true'] {
+        color: var(--light);
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+      .sub {
+        justify-content: space-between;
+        color: var(--teal);
+      }
+      .sub small + small {
+        color: var(--fog);
+      }
+      select {
+        background-color: var(--ink);
+        font:
+          normal clamp(2.1rem, 3.7vw, 4.6rem)/1.18 Georgia,
+          serif;
+        margin: 0.45rem 0 0 -0.1em;
+        letter-spacing: -0.04em;
+        padding: 0 0.12em;
+      }
+      option {
+        font:
+          normal 1.04rem 'Segoe UI',
+          sans-serif;
+      }
+      #job {
+        color: var(--gold);
+        font-size: 1rem;
+      }
+      p {
+        margin: 1rem 0 1.36rem;
+        max-width: 38em;
+        font-size: clamp(1rem, 1.05vw, 1.18rem);
+        line-height: 1.55;
+        color: #d0d7d5;
+      }
+      .meta {
+        border-top: 1px solid var(--line);
+        padding: 1rem 0;
+        margin-top: 0.2rem;
+        justify-content: space-between;
+        color: var(--fog);
+      }
+      #now {
+        color: var(--teal);
+      }
+      #list {
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #415256 transparent;
+        max-height: clamp(235px, 43vh, 580px);
+        padding-right: 0.36rem;
+      }
+      .step {
+        position: relative;
+        display: grid;
+        grid-template-columns: 5.65rem 1fr;
+        width: 100%;
+        padding: 0.7rem 0.3rem 0.72rem 0.8rem;
+        align-items: baseline;
+        text-align: left;
+        border-left: 1px solid #38484b;
+      }
+      .step time {
+        color: var(--fog);
+        font-size: 0.76rem;
+        letter-spacing: 0.035em;
+      }
+      .step b {
+        font-size: 0.98rem;
+        font-weight: 500;
+      }
+      .step i {
+        display: block;
+        grid-column: 2;
+        color: var(--fog);
+        font-weight: 400;
+        line-height: 1.62;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+      }
+      .step[aria-current='true'] {
+        background: #182b2c;
+        border-left: 3px solid var(--teal);
+        padding-left: calc(0.8rem - 2px);
+      }
+      .step[aria-current='true'] time,
+      .step[aria-current='true'] b {
+        color: var(--teal);
+      }
+      .step:focus-visible {
+        outline-offset: -2px;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        margin-top: 2.1rem;
+        padding-top: 1rem;
+        justify-content: space-between;
+        color: var(--fog);
+      }
+      footer small {
+        font-size: 0.69rem;
+      }
+      .range {
+        gap: 1rem;
+      }
+      .range input {
+        min-width: 6rem;
+        flex: 1;
+      }
+      .range button,
+      .range select,
+      #reset {
+        font:
+          600 0.86rem Consolas,
+          monospace;
+        letter-spacing: 0;
+        white-space: nowrap;
+        margin: 0;
+        color: var(--teal);
+      }
+      #play {
+        min-width: 5em;
+      }
+      .range time {
+        font-size: 0.79rem;
+        color: var(--fog);
+        letter-spacing: 0;
+      }
+      #detail {
+        margin-top: 1rem;
+        max-width: none;
+        font-size: 0.92rem;
+        color: var(--fog);
+      }
+      #map {
+        font:
+          500 14px 'Segoe UI',
+          sans-serif;
+        letter-spacing: 0.03em;
+        fill: #d0dfdb;
+      }
+      #map .venue {
+        fill: #1c383c;
+        stroke: #427473;
+        stroke-width: 1.2;
+      }
+      #map text {
+        pointer-events: none;
+      }
+      #map .focus {
+        fill: #ffc081;
+      }
+      #map .pin {
+        cursor: pointer;
+      }
+      #map .pin:hover {
+        stroke: white;
+        stroke-width: 4;
+      }
+      #map .sign {
+        font:
+          600 13px Consolas,
+          monospace;
+        letter-spacing: 1px;
+        fill: #85b6b7;
+      }
+      #moments {
+        position: absolute;
+        left: 3.7%;
+        top: 20%;
+        width: 26%;
+        font-size: clamp(11px, 1.05vw, 19px);
+      }
+      #moments small {
+        color: var(--teal);
+        font-size: 0.8em;
+      }
+      #moments button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 0.42em 0;
+        white-space: nowrap;
+      }
+      #moments time {
+        display: inline-block;
+        font-size: 0.84em;
+        letter-spacing: 0.03em;
+        margin-right: 1.1em;
+        color: var(--gold);
+      }
+      #reset {
+        margin-left: auto;
+      }
+      @media (max-width: 1000px) {
+        #moments {
+          display: none;
+        }
+      }
+      @media (max-width: 1100px) {
+        :root {
+          font-size: 14px;
+        }
+        main {
+          gap: 2rem;
+          grid-template-columns: 1fr 260px;
+        }
+        .caption {
+          gap: 0.7rem;
+        }
+        #reel {
+          gap: 0.38rem;
+        }
+        .tools {
+          gap: 0.5rem;
+        }
+      }
+      @media (max-width: 820px) {
+        main {
+          display: block;
+        }
+        aside {
+          margin-top: 2rem;
+        }
+        header {
+          gap: 0.5rem;
+        }
+        .brand small,
+        #when,
+        .caption .mono {
+          display: none;
+        }
+        nav {
+          gap: 1rem;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand"><span class="stamp">09</span>KASUMI <small>Nami Court　/　波の小路</small></div>
+        <nav aria-label="View">
+          <button class="tab" id="stills" aria-pressed="true">Stills</button
+          ><button class="tab" id="trips" aria-pressed="false">Day map</button>
+        </nav>
+        <time id="when">23:41:00</time>
+      </header>
+      <main>
+        <section aria-label="The courtyard">
+          <div class="stage">
+            <img id="photo" alt="" />
+            <a id="open" target="_blank" rel="noopener">Open image ↗</a>
+            <svg id="map" viewBox="0 0 1120 560" hidden aria-label="People in Nami Court, north up">
+              <defs>
+                <pattern id="squares" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M40 0H0V40" stroke="#223437" fill="none" />
+                </pattern>
+              </defs>
+              <rect width="1120" height="560" fill="#101c21" />
+              <rect width="1120" height="560" fill="url(#squares)" />
+              <path d="M0 413H421V0H687V413H1120V496H0Z" fill="#203038" />
+              <path d="M0 470H1120 M568 414V0" stroke="#405356" stroke-dasharray="11 12" stroke-width="2" />
+              <path d="M455 413V0M626 413V0" stroke="#566160" stroke-width="1.5" />
+              <g id="buildings"></g>
+              <g class="sign">
+                <text x="34" y="451">← SHIO CANAL</text>
+                <text x="905" y="451">KASUMI CENTRAL →</text>
+                <text x="706" y="46">↑ APARTMENTS</text>
+                <text x="789" y="524">WEST PASSAGE</text>
+                <text x="41" y="50">N ↑　/　NAMI COURT</text>
+              </g>
+              <g id="routes"></g>
+              <g id="pins"></g>
+              <g transform="translate(821 130)">
+                <text class="sign">KOME　 /　 PICKUP</text>
+                <text y="33" id="order" class="focus" style="font-size: 21px"></text>
+                <text y="59" id="portions"></text>
+                <text y="114" class="sign">NAMI　 /　 WASH</text>
+                <text y="144" id="wash"></text>
+                <text y="169" id="dry"></text>
+              </g>
+              <path d="M39 525v-8m0 4h100m0-4v8" stroke="#80a9aa" fill="none" />
+              <text x="150" y="526" class="sign">5 M</text>
+            </svg>
+            <div id="moments" hidden><small>Jump to a moment</small></div>
+          </div>
+          <div class="caption">
+            <span class="mono" id="index"></span>
+            <h1 id="title"></h1>
+            <div class="tools" id="arrows">
+              <button id="prev" aria-label="Previous still">←</button
+              ><button id="next" aria-label="Next still">→</button>
+            </div>
+            <button id="reset" hidden>Return to 23:41 ↺</button>
+          </div>
+          <div id="reel" aria-label="Camera selection"></div>
+          <div id="scrub" hidden>
+            <div class="range">
+              <button id="play">▶ Play</button
+              ><select id="speed" aria-label="Playback speed">
+                <option value="1">1×</option>
+                <option selected value="8">8×</option>
+                <option value="60">60×</option>
+                <option value="600">600×</option></select
+              ><time>07:00</time
+              ><input
+                id="clock"
+                type="range"
+                min="25200"
+                max="91200"
+                step="1"
+                value="85260"
+                aria-label="Time of day"
+              /><time>01:20</time>
+            </div>
+            <p id="detail"></p>
+          </div>
+        </section>
+        <aside>
+          <div class="sub"><small>Follow a resident</small><small id="count"></small></div>
+          <select id="resident" aria-label="Choose a resident"></select>
+          <div id="job"></div>
+          <p id="story"></p>
+          <div class="meta"><small>Itinerary</small><small id="now"></small></div>
+          <div id="list" aria-label="Select a stop to see it on the day map"></div>
+        </aside>
+      </main>
+      <footer>
+        <small>Kasumi　·　District 09　 /　 Shio Canal</small
+        ><small id="hint">← → Change still　 ·　 Select an itinerary stop to see it on the map</small>
+      </footer>
+    </div>
+    <script src="sim/day.js"></script>
+    <script src="sim/view.js"></script>
+  </body>
+</html>
