@@ -8,7 +8,7 @@ export const shutter = clock(23, 41);
 const portions = 14;
 const origin = [-105.91, 97.885, 0.191];
 const stall = (u, v) => [origin[0] + v, origin[1] - u];
-const places = {
+export const places = {
   central: [-62, 84.4],
   canal: [-199, 84.4],
   apartments: [-109.5, 104.7],
@@ -78,7 +78,8 @@ for (let i = 1; i < 25; i++) {
   if (i !== 16) obstacles.push([x - 0.4, 81.66, x + 0.4, 82.47]);
 }
 const rect = (a, b, c, d) => ({ outer: [a, b, c, b, c, d, a, d] });
-export function floor() {
+export function floor(extensions = [], clearances = []) {
+  const blocked = obstacles.concat(clearances);
   return new NavGrid(
     [
       rect(-207, 82.38, -58, 85.94),
@@ -86,10 +87,11 @@ export function floor() {
       rect(-112.21, 85.6, -104.6, 105.22),
       rect(-114.81, 88.33, -112.05, 99.14),
       rect(-113.8, 79.53, -108.1, 80.36),
+      ...extensions.map((bounds) => rect(...bounds)),
     ],
     0.1,
     { edge: 3, within: 0, share: 0 },
-    (x, y) => !obstacles.some(([a, b, c, d]) => a <= x && x <= c && b <= y && y <= d),
+    (x, y) => !blocked.some(([a, b, c, d]) => a <= x && x <= c && b <= y && y <= d),
   );
 }
 
